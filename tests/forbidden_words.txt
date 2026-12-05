@@ -6,7 +6,7 @@
 # put them in a file outside the repository, or in a *.local.txt file
 # (git-ignored), and pass it with --forbidden.
 
-# Local paths that leak a machine's layout
+# Local paths that expose a machine's layout
 C:\Users\
 /home/
 /Users/
