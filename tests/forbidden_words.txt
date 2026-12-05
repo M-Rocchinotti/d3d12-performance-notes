@@ -1,0 +1,24 @@
+# Words that must never appear in the published Markdown files.
+# One entry per line, case-insensitive. Plain words match whole words only;
+# entries with symbols (paths, punctuation) match anywhere in a line.
+#
+# Keep private names (people, products, machines) OUT of this public file:
+# put them in a file outside the repository, or in a *.local.txt file
+# (git-ignored), and pass it with --forbidden.
+
+# Local paths that leak a machine's layout
+C:\Users\
+/home/
+/Users/
+AppData
+
+# Unfinished text
+TODO
+FIXME
+TBD
+lorem ipsum
+
+# Secrets
+password
+api_key
+BEGIN PRIVATE KEY
