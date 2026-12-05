@@ -11,7 +11,7 @@ Fences, waits, latency tools and GPU idle time: what each told us, and which
   set**, not by how it was waited for.
 - Your own wait counters can miss the most important wait. This one read the
   fence value through its address and was invisible to every counter.
-- Latency tools of the "sleep before the frame starts" kind (Reflex-style) did
+- Latency tools of the "sleep before the frame starts" kind (vendor low-latency modes) did
   nothing measurable when the bound was a CPU submission thread.
 - GPU idle time per frame tells you whether GPU-side savings (upscaling, lower
   resolution, cheaper shaders) can move the frame. With 12-16 ms of GPU idle a
@@ -80,7 +80,7 @@ and judge it on CPU time, not on frame time.
   signalled once per present") failed: the fence the application waited on
   every frame was signalled 12 times a frame.
 
-When you emulate fences for a client, record per fence: when the client
+When you implement fences on behalf of a client, record per fence: when the client
 signalled it, when your queue reached that signal, and when you set it.
 Those three stamps tell you where D comes from.
 
