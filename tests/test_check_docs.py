@@ -68,8 +68,8 @@ class RepoCase(unittest.TestCase):
         return path
 
     def problems(self, words=()):
-        _, found = check_docs.check_repository(self.root, list(words))
-        return [p.format(self.root) for p in found]
+        report = check_docs.check_repository(self.root, list(words))
+        return [p.format(self.root) for p in report.problems]
 
 
 class CleanRepo(RepoCase):
@@ -143,6 +143,31 @@ class Forbidden(RepoCase):
         path = self.write("words.txt", "# comment\n\n  alpha \nbeta\n")
         self.assertEqual(check_docs.load_words([path]), ["alpha", "beta"])
 
+    def test_word_list_with_byte_order_mark(self):
+        path = self.root / "words.txt"
+        path.write_bytes("\ufeffalpha\r\nbeta\r\n".encode("utf-8"))
+        self.assertEqual(check_docs.load_words([path]), ["alpha", "beta"])
+
+    def test_code_examples_and_metadata_are_scanned(self):
+        (self.root / "snippets").mkdir()
+        (self.root / "examples").mkdir()
+        self.write("snippets/tool.py", "x = 1\n# a secret here\n")
+        self.write("examples/run1.txt", "40\nsecret\n")
+        self.write("pyproject.toml", "name = 'secret'\n")
+        self.assertEqual(sorted(self.problems(["secret"])), [
+            "examples/run1.txt:2: forbidden word: 'secret'",
+            "pyproject.toml:1: forbidden word: 'secret'",
+            "snippets/tool.py:2: forbidden word: 'secret'",
+        ])
+
+    def test_binary_files_and_word_lists_are_skipped(self):
+        (self.root / "img.png").write_bytes(b"\x89PNG\0secret")
+        self.write("private.local.txt", "secret\n")
+        words = self.write("words.txt", "secret\n")
+        report = check_docs.check_repository(self.root, ["secret"], [words])
+        self.assertEqual(report.problems, [])
+        self.assertEqual(report.scanned, 3)  # README and the two chapters
+
 
 class Headings(RepoCase):
     def test_missing_section(self):
@@ -205,10 +230,11 @@ class CommandLine(RepoCase):
 
 class RealRepository(unittest.TestCase):
     def test_this_repository_passes(self):
-        words = check_docs.load_words([REPO / "tests" / "forbidden_words.txt"])
-        files, found = check_docs.check_repository(REPO, words)
-        self.assertGreaterEqual(len(files), 10)
-        self.assertEqual([p.format(REPO) for p in found], [])
+        lists = [REPO / "tests" / "forbidden_words.txt"]
+        report = check_docs.check_repository(REPO, check_docs.load_words(lists), lists)
+        self.assertGreaterEqual(len(report.markdown), 10)
+        self.assertGreater(report.scanned, len(report.markdown))
+        self.assertEqual([p.format(REPO) for p in report.problems], [])
 
 
 if __name__ == "__main__":
