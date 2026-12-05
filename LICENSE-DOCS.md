@@ -18,6 +18,7 @@ Suggested credit line:
 > Based on "d3d12-performance-notes" by M-Rocchinotti
 > (<https://github.com/M-Rocchinotti/d3d12-performance-notes>), CC BY 4.0.
 
-Code blocks inside the Markdown files, and the files under `snippets/` and
-`tests/`, are under the MIT licence instead (see `LICENSE`), so you can paste
-them into your own code without attribution requirements beyond the MIT notice.
+Code blocks inside the Markdown files, and the files under `snippets/`,
+`tests/` and `examples/`, are under the MIT licence instead (see `LICENSE`),
+so you can paste them into your own code without attribution requirements
+beyond the MIT notice.

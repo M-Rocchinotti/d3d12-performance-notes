@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,8 @@ version = "0.1.0"
 description = "Measured lessons from two weeks of optimizing a D3D12 renderer: how to benchmark honestly and which D3D12 tricks did and did not move frame time."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT (code) / CC-BY-4.0 (text)" }
+license = "MIT AND CC-BY-4.0"
+license-files = ["LICENSE", "LICENSE-DOCS.md"]
 authors = [{ name = "M-Rocchinotti" }]
 dependencies = []
 
