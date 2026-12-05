@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "d3d12-performance-notes"
+version = "0.1.0"
+description = "Measured lessons from two weeks of optimizing a D3D12 renderer: how to benchmark honestly and which D3D12 tricks did and did not move frame time."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT (code) / CC-BY-4.0 (text)" }
+authors = [{ name = "M-Rocchinotti" }]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+compare-runs = "compare_runs:main"
+
+[tool.setuptools]
+package-dir = { "" = "snippets" }
+py-modules = ["compare_runs"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["snippets", "tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
