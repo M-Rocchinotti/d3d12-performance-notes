@@ -51,9 +51,9 @@ can see with single runs.
 - **DERIVED** With an exact permutation test on run means, 3 vs 3 can never
   give p below 0.10, whatever the data; 4 vs 4 can reach p = 2/70 = 0.029.
   So 4 vs 4 is the smallest design that can ever pass p <= 0.05.
-- **DERIVED** In the synthetic example in this repository (a built-in gain of
-  2.5 ms, run-to-run noise of about 1.3 ms) 4 vs 4 says "inside the noise"
-  (p = 0.057) and 8 vs 8 says "faster" (p = 0.006). See
+- Synthetic data, not a measurement: in the example in this repository (a
+  built-in gain of 2.5 ms, run-to-run noise of about 1.3 ms) 4 vs 4 says
+  "inside the noise" (p = 0.057) and 8 vs 8 says "faster" (p = 0.006). See
   [the snippet](../snippets/compare_runs.py) and the
   [README usage section](../README.md#usage).
 
@@ -130,9 +130,9 @@ Rules that worked:
   time for every 1 s window gave about 2,050 windows instead of about 280 for
   the same runs.
 - **MEASURED** A diagnostic switch stalled the submission thread for 28-32 ms
-  once per second. On the mean it cost only about 1.1 ms a frame, but the
-  seconds over 45.5 ms fell from 26, 17 and 14 (three base runs) to 7 and 6
-  (two runs without it).
+  once per second. On the mean, removing it gave about -1.2 ms a frame
+  (2 vs 3 runs, inside the noise), but the seconds over 45.5 ms fell from 26,
+  17 and 14 (three base runs) to 7 and 6 (two runs without it).
 - **MEASURED** One change was neutral on the mean (-0.3 ms over 12 phases)
   but had 7 % of windows over 66 ms against 23 % without it.
 
@@ -155,7 +155,9 @@ and over 66 ms). Check what time span each logged number really covers.
 ### L8: Diagnostics change what they measure
 
 - **MEASURED** A per-draw census diagnostic cost about **33 ms** of frame
-  time (83.4 ms against about 50 ms).
+  time (83.4 ms against about 50 ms). Besides counting, it read every
+  constant buffer at bind and hashed upload memory after each fill; see
+  [chapter 04, L2](04-barriers-and-memory.md#l2-never-read-write-combined-memory-on-the-cpu).
 - **MEASURED** A switch that split one timer into finer parts inflated the
   frame by about 3.5 ms.
 - **MEASURED** System-wide traces and GPU profilers running during a run moved
@@ -196,7 +198,7 @@ Rules:
 - [ ] Free RAM logged per second; runs under about 3 GB free repeated.
 - [ ] Mean of the steady part and windows over budget reported.
 - [ ] Scene load (draws per frame) compared; draw-adjusted residuals when it differs.
-- [ ] Every number labelled: measured, derived or guessed.
+- [ ] Every result labelled: measured, derived or guessed.
 - [ ] Screenshots at fixed points in every run; faults counted over runs.
 
 ## Not measured

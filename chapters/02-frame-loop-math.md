@@ -84,14 +84,32 @@ The loop, with two frames in flight:
 ```text
 2 x frame = A + D + T + W
 
-A = the application's own part, from that fence to its next frame end   21.3 ms  (MEASURED)
-D = from the layer's present of a frame to that frame's fence being set  10.5 ms  (DERIVED)
-T = from the application's frame end to its last command lists translated 12.5 ms  (GUESS)
-W = the submission thread's path: busy + choosing + joining             37.3 ms  (MEASURED)
+A = the application's own part, from that fence to its next frame end
+D = from the layer's present of a frame to that frame's fence being set
+T = from the application's frame end to its last command lists translated
+W = the submission thread's path: busy + choosing + joining
 ```
 
-- **DERIVED** Check on one run: 21.31 + 10.55 + 41.78 + (11.00 + 1.06) = 85.70
-  = 2 x 42.85 ms, against a measured frame of 42.86 ms.
+T was not measured directly. In its place the numbers below use g + idle:
+g = the time until the submission thread had finished the previous frame's
+present, idle = the submission thread's idle time. Both are measured; that
+their sum is T is the guess.
+
+| term | run 1 (ms) | runs 2-4 (ms) | label |
+|---|---|---|---|
+| A | 21.31 | 21.3 (taken from run 1) | **MEASURED** in run 1 |
+| D | 10.55 | 10.5 (taken from run 1) | **DERIVED** from run 1 |
+| T as g + idle | 11.00 + 1.06 = 12.06 | 9.1 + 3.4 = 12.5 | g and idle **MEASURED**; T = g + idle is a **GUESS** |
+| W | 41.78 | 37.3 | **MEASURED** |
+| sum = 2 x frame | 85.70 | 81.6 | **DERIVED** |
+| frame from the loop | 42.85 | 40.8 | **DERIVED** |
+| frame measured | 42.86 | 40.65 | **MEASURED** |
+
+- **DERIVED** How much the match proves: A and D were computed from the
+  application's fence wait, so A + D + g equals the frame by construction,
+  and W + idle = frame is the submission thread's identity from L1. The
+  match confirms the bookkeeping. It does not confirm the loop; the slope
+  below and the A/B tests in L4 do.
 - **DERIVED** Each ms cut from any one of A, D, T or W gives about 0.5 ms of
   frame, until W alone is the bound (frame = W). That fits the 0.2-0.4 slope
   better than the slope of 1.0 the simpler model predicted.
@@ -136,9 +154,12 @@ wait for its result in the same frame? Only the first case gains time.
 
 ### L6: The single submission thread becomes the floor
 
-- **DERIVED** Once A + D + T fall by about 6.6 ms in the loop above, the
-  submission thread alone sets the frame (frame = W, 3.3 ms under the frame
-  of that day). From there every ms of submission work counts 1 to 1 again.
+- **DERIVED** In runs 2-4 of the table in L3, W was 37.3 ms against a frame
+  of 40.8 ms from the loop (40.65 ms measured): 3.4-3.5 ms under it. Each ms
+  of A + D + T is worth 0.5 ms of frame, so once A + D + T fall by about
+  7 ms (2 x 3.5; 6.7 with the measured frame), the submission thread alone
+  sets the frame (frame = W). From there every ms of submission work counts
+  1 to 1 again.
 - **MEASURED** In a system trace the submission thread's own CPU work was
   39.4 ms of a 54.5 ms traced frame, plus 7.6 ms blocked on its own helper
   threads and 3.0 ms ready but not scheduled. The command-list translators,

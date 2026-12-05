@@ -24,7 +24,10 @@ first minute of a run looks so different from the rest.
   (counted from the cache files), from 19,134 shaders in 15,081 shader sets
   and 1,549 different graphics states. A play session drew with about
   **4,300** of them.
-- **KNOWN** On a PC each pipeline needs a driver compile for the installed  GPU, because the driver turns the shaders' intermediate code into machine  code for that GPU (D3D12 documentation on pipeline state objects and  caching).
+- **KNOWN** On a PC each pipeline needs a driver compile for the installed
+  GPU, because the driver turns the shaders' intermediate code into machine
+  code for that GPU (D3D12 documentation on pipeline state objects and
+  caching).
 - **MEASURED** A warm-up tool compiled 5.3-6.0 pipelines a second with
   16 processes on an otherwise idle machine.
 - **DERIVED** At that rate the whole set would take 88,643 / 6.0 to
@@ -115,18 +118,32 @@ if (hr == D3D12_ERROR_DRIVER_VERSION_MISMATCH || hr == D3D12_ERROR_ADAPTER_NOT_F
     blob.clear();  // stale or corrupt: start empty
     hr = device1->CreatePipelineLibrary(nullptr, 0, IID_PPV_ARGS(&library));
 }
+if (FAILED(hr)) {
+    library.Reset();  // e.g. DXGI_ERROR_UNSUPPORTED: compile without a cache
+}
 
+// `name` must identify the whole desc: StorePipeline refuses a name that is
+// already in the library (E_INVALIDARG), and LoadGraphicsPipeline fails when
+// the desc differs from the stored one. Put a hash of the desc in the name.
 Microsoft::WRL::ComPtr<ID3D12PipelineState> pso;
-if (FAILED(library->LoadGraphicsPipeline(name, &desc, IID_PPV_ARGS(&pso)))) {
-    // Not in the library (or the desc differs): compile, then remember it.
-    device->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&pso));
-    library->StorePipeline(name, pso.Get());
-    dirty = true;  // save later, on a background thread, not now
+if (!library || FAILED(library->LoadGraphicsPipeline(name, &desc, IID_PPV_ARGS(&pso)))) {
+    // Not in the library: compile, then remember it.
+    hr = device->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&pso));
+    if (FAILED(hr)) {
+        return hr;  // the desc itself is bad; nothing to cache
+    }
+    if (library && SUCCEEDED(library->StorePipeline(name, pso.Get()))) {
+        dirty = true;  // save later, on a background thread, not now
+    }
 }
 
 // Later, rarely, off the hot path:
-std::vector<uint8_t> out(library->GetSerializedSize());
-library->Serialize(out.data(), out.size());
+if (library && dirty) {
+    std::vector<uint8_t> out(library->GetSerializedSize());
+    if (SUCCEEDED(library->Serialize(out.data(), out.size()))) {
+        // write `out` to disk, then dirty = false
+    }
+}
 ```
 
 ### L5: The driver's own shader cache hides cold runs and has a size limit

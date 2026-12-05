@@ -43,7 +43,8 @@ That is what the application behind these notes did at the end of each frame.
 
 - **MEASURED** The application's frame-end wait called a sleep-for-zero
   function **100,154 times a frame** and spent about **22 ms per frame** on a
-  processor, 51 % of the frame, on one thread. The loop used pause  instructions and zero-length sleeps instead of a blocking wait, so it spun.
+  processor, 51 % of the frame, on one thread. The loop used pause
+  instructions and zero-length sleeps instead of a blocking wait, so it spun.
 - **MEASURED** The layer's own counters for fence waits showed 0.00 ms and
   4 polls a frame. A sampling profiler on running threads found the loop.
 

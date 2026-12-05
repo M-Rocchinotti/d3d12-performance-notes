@@ -7,8 +7,9 @@ without fooling yourself.
 
 - Dropping about **550 full drains/UAV barriers per frame** did not lower GPU
   time and broke the picture. Barrier count was not what kept the GPU underfed.
-- Never read write-combined (upload) memory on the CPU. A diagnostic that
-  hashed upload memory after every write cost about 33 ms of frame time.
+- Never read write-combined (upload) memory on the CPU. A per-draw census
+  diagnostic that, among other things, hashed upload memory after every fill
+  cost about 33 ms of frame time.
 - Tracking CPU writes with guard pages costs a fault per first write per page
   per frame: hundreds of faults a frame, and a shared lock behind them.
 - **MB copied per frame** (and blocks touched) is a better metric than call
@@ -48,9 +49,11 @@ pictures from several runs.
 buffered and fast when sequential, CPU reads bypass the cache and are very
 slow. The D3D12 documentation warns against reading it.
 
-- **MEASURED** A diagnostic that hashed upload memory after each fill on the
-  submission thread (plus one kernel read per constant buffer at bind, about
-  22,000 a frame) cost about **33 ms** of frame (83.4 ms against about 50 ms).
+- **MEASURED** A per-draw census diagnostic (the one in
+  [chapter 01, L8](01-measuring.md#l8-diagnostics-change-what-they-measure))
+  hashed upload memory after each fill on the submission thread, and read
+  every constant buffer through the kernel at bind (about 22,000 a frame). It
+  cost about **33 ms** of frame (83.4 ms against about 50 ms).
 - **GUESS** Most of that came from the reads of write-combined memory; the two
   causes were not separated.
 - **MEASURED** The layer's main copy path wrote into normal cached CPU memory

@@ -52,7 +52,7 @@ evidence in chapters 02-04; where it says "not analysed", there is none.
 
 | change | frame effect | label |
 |---|---|---|
-| Remove a diagnostic hold that stalled the submission thread 28-32 ms once a second | -1.22 ms (2 vs 3 runs); seconds over 45.5 ms from 26/17/14 to 7/6 | **MEASURED** |
+| Remove a diagnostic hold that stalled the submission thread 28-32 ms once a second | helped on windows: seconds over 45.5 ms from 26/17/14 to 7/6; mean change about -1.2 ms (2 vs 3 runs, inside the noise) | **MEASURED** |
 | A stack of submission-path changes | -2.17 ± 0.70 ms (4 vs 4), submission work -2.09 ms | **MEASURED** |
 | Fix a timer that counted copies twice | the copies figure fell 0.9 ms (5 %); the frame did not change, the numbers did | **MEASURED** |
 
