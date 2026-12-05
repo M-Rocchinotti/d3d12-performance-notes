@@ -14,8 +14,9 @@ who profiles a D3D12 renderer:
 - The noise between two identical runs was about 3.75 ms. Most "wins" judged
   from single runs before that was known were noise.
 - The frame was bound by one CPU submission thread and a late fence, so many
-  textbook D3D12 tricks (fewer barriers, real fence waits, latency sleep,
-  upscaling) measured neutral, and some made things worse.
+  textbook D3D12 tricks (fewer barriers, real fence waits, latency sleep)
+  measured neutral, some made things worse, and upscaling was predicted
+  neutral by the frame model (it was not run).
 - A simple model of the frame loop would have predicted most of those
   outcomes before anything was built.
 
@@ -39,7 +40,8 @@ measured, so you can reuse the method without repeating the mistakes.
 
 - Eight chapters, each with the same parts: **In short**, **Lessons**,
   **Checklist**, **Not measured**.
-- Every number carries a label:
+- Every result in the **Lessons** sections carries a label (the short
+  **In short** lists repeat those results without labels):
 
   | label | meaning |
   |---|---|
@@ -50,11 +52,14 @@ measured, so you can reuse the method without repeating the mistakes.
 
 - Copy-paste snippets (MIT): a pipeline-library pattern, fence waits, an HLSL
   wave-size example, and [snippets/compare_runs.py](snippets/compare_runs.py),
-  a dependency-free script that judges N vs N runs with an exact permutation
-  test.
+  a dependency-free script that judges N vs N runs with a permutation test:
+  exact up to 200,000 splits of the runs (10 vs 10), a seeded Monte Carlo test
+  with 100,000 draws above that, so 20 vs 20 still takes seconds.
 - A docs checker, [tests/check_docs.py](tests/check_docs.py), that keeps the
   chapters consistent: relative links and anchors resolve, headings and
-  sections are present, labels are spelled right, no forbidden words.
+  sections are present, labels are spelled right, and no forbidden word
+  appears in any text file of the repository (Markdown, code, examples,
+  metadata).
 
 ## Requirements
 
@@ -82,6 +87,11 @@ Nothing is required. Two things can be adjusted:
 
 - `compare_runs.py`: `--budget` (ms per window that counts as "over budget",
   default 45.5) and `--drop` (share of each run dropped as warm-up, default 1/3).
+  Input: one file per run, one frame time in ms per line. Blank lines and
+  lines starting with `#` are skipped; for CSV only the first column is read
+  and a first line that is not a number (a header such as `frame_ms,draws`) is
+  skipped. UTF-8 with or without a byte-order mark. `nan`, `inf`, 0 and
+  negative values are errors.
 - `check_docs.py`: the public word list is
   [tests/forbidden_words.txt](tests/forbidden_words.txt) (local paths, unfinished
   text, secrets). For private names, keep a second list **outside** the
@@ -144,7 +154,18 @@ python tests/check_docs.py --forbidden tests/forbidden_words.txt --forbidden ../
 ```
 
 ```text
-checked 11 Markdown files with 11 forbidden words: OK
+checked 11 Markdown files, scanned 36 text files for 11 forbidden words: OK
+```
+
+The word scan skips binary files, the word lists you pass, the public list in
+`tests/` and any git-ignored `*.local.txt` file.
+
+Above 10 vs 10 runs the judge samples splits instead of listing them all, and
+says so:
+
+```text
+permutation p = 0.357 (smallest possible with these run counts 1e-05; monte carlo, 100000 draws)
+verdict: inside the noise
 ```
 
 Run the tests:
@@ -152,6 +173,12 @@ Run the tests:
 ```sh
 python -I -m pytest          # with pytest installed
 python -I -m unittest discover -s tests   # standard library only
+```
+
+```text
+Ran 60 tests in 0.5s
+
+OK
 ```
 
 ## Project structure
@@ -181,6 +208,15 @@ pyproject.toml            package metadata, `compare-runs` console script, pytes
   3 vs 3 can never reach p <= 0.05. Run at least 4 per side.
 - **`compare_runs.py` says "no windows left after dropping the warm-up"**: the
   run file is too short for `--drop`; lower it or record longer runs.
+- **"frame time must be a positive finite number: 'nan'"**: the logger wrote
+  `nan`, `inf`, 0 or a negative value. Fix the logger or remove those lines;
+  the judge refuses them instead of giving a verdict on them.
+- **"not a number: '...'" on line 1 of a file written by Excel or PowerShell**:
+  a byte-order mark is accepted, so check for a second header line or a
+  different delimiter (only `,` is understood).
+- **The p value changes slightly with the number of runs above 10 vs 10**:
+  that is the Monte Carlo test (fixed seed, so the same input always gives the
+  same p). Its resolution is about 1 in 100,000.
 - **`No module named pytest`**: use `python -I -m unittest discover -s tests`,
   or install pytest.
 
