@@ -34,11 +34,12 @@ measured, so you can reuse the method without repeating the mistakes.
 | [05. Pipelines](chapters/05-pipelines.md) | compile up front vs on first bind, pipeline libraries, stale caches, the driver's cache |
 | [06. Wave size](chapters/06-wave-size.md) | wave64 code on 32-lane waves: what breaks, pair-in-lane mapping, its cost |
 | [07. What did not work](chapters/07-what-did-not-work.md) | every idea that measured neutral or worse, with its number |
-| [08. Tools](chapters/08-tools.md) | small sibling tools that put these lessons into practice |
+| [08. Tools](chapters/08-tools.md) | small sibling tools that put these lessons into practice, among them [dirty-page-upload](https://github.com/M-Rocchinotti/dirty-page-upload) (upload only changed pages, hot/cold policy) and [resource-watch](https://github.com/M-Rocchinotti/resource-watch) (RAM, VRAM and page-fault logger that flags untrustworthy runs) |
+| [09. Memory and copies](chapters/09-memory-and-copies.md) | copy volume and ms per MB, dirty tracking and hot/cold guards, page faults, VRAM pooling, descriptor memos, pipelines in memory, free RAM and run trust |
 
 ## Features
 
-- Eight chapters, each with the same parts: **In short**, **Lessons**,
+- Nine chapters, each with the same parts: **In short**, **Lessons**,
   **Checklist**, **Not measured**.
 - Every result in the **Lessons** sections carries a label (the short
   **In short** lists repeat those results without labels):
@@ -154,7 +155,7 @@ python tests/check_docs.py --forbidden tests/forbidden_words.txt --forbidden ../
 ```
 
 ```text
-checked 11 Markdown files, scanned 36 text files for 11 forbidden words: OK
+checked 12 Markdown files, scanned 37 text files for 11 forbidden words: OK
 ```
 
 The word scan skips binary files, the word lists you pass, the public list in
@@ -188,7 +189,7 @@ README.md                 this file: index, method, usage
 CHANGELOG.md              version history
 LICENSE                   MIT, for code and snippets
 LICENSE-DOCS.md           CC BY 4.0, for the text
-chapters/01-...08-*.md    the eight chapters
+chapters/01-...09-*.md    the nine chapters
 snippets/compare_runs.py  N vs N run judging (stdlib only, MIT)
 examples/synthetic/       synthetic run files for the usage example, and their generator
 tests/check_docs.py       Markdown checker (links, anchors, headings, labels, words)

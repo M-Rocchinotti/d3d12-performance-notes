@@ -8,8 +8,15 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
-- Chapters 01-08: measuring, frame-loop math, CPU-GPU sync, barriers and
-  memory, pipelines, wave size, what did not work, tools.
+- Chapters 01-09: measuring, frame-loop math, CPU-GPU sync, barriers and
+  memory, pipelines, wave size, what did not work, tools, memory and copies.
+- Chapter 09: copy volume and ms per MB, tracking granularity, hot/cold
+  guarding, page-fault cost, GPU reads of system memory, pooled and placed
+  VRAM, descriptor table memos and slot rings, pipelines in memory, free RAM
+  and run trust, and the risk of "nothing compared, nothing read back"; each
+  item with its number and verdict (kept, neutral, dropped).
+- Chapter 08 and the README link the sibling repositories dirty-page-upload
+  and resource-watch.
 - Evidence labels MEASURED, DERIVED, GUESS and KNOWN on every result in the
   Lessons sections.
 - `snippets/compare_runs.py`: N vs N run judging with warm-up drop, windows

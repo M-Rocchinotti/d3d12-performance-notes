@@ -1,7 +1,7 @@
 # 08. Tools
 
-Small, standalone tools that turn the lessons of chapters 01-07 into something
-you can run. Each lives in its own repository; this page says which lesson each
+Small, standalone tools that turn the lessons of chapters 01-07 and 09 into
+something you can run. Each lives in its own repository; this page says which lesson each
 one encodes. The descriptions below give each tool's purpose; its own README
 is the authority on what it does and how to install and use it.
 
@@ -15,6 +15,8 @@ is the authority on what it does and how to install and use it.
 | [hlsl-wave-size-lint](#hlsl-wave-size-lint) | find wave-size assumptions in HLSL | [06 L2](06-wave-size.md#l2-what-breaks-when-wave64-code-runs-on-32-lanes) |
 | [build-bench-gate](#build-bench-gate) | keep builds from running while a benchmark runs | [01 L5](01-measuring.md#l5-the-machine-must-be-quiet) |
 | [input-route-replay](#input-route-replay) | replay the same input route on every run | [01 L3](01-measuring.md#l3-the-same-second-is-not-the-same-content) |
+| [dirty-page-upload](#dirty-page-upload) | upload only the pages the CPU changed, with a hot/cold policy | [09 L2](09-memory-and-copies.md#l2-the-volume-is-granularity-the-size-of-the-tracking-unit-decides-it), [09 L3](09-memory-and-copies.md#l3-guard-the-cold-ask-only-about-the-hot) |
+| [resource-watch](#resource-watch) | log RAM, VRAM and page faults per run and flag runs that cannot be trusted | [09 L9](09-memory-and-copies.md#l9-free-ram-decides-whether-a-run-can-be-trusted), [01 L5](01-measuring.md#l5-the-machine-must-be-quiet) |
 
 The snippet in this repository, [compare_runs.py](../snippets/compare_runs.py),
 is a minimal version of the judging step with no dependencies.
@@ -67,12 +69,30 @@ Replays the same scripted input route on every run, so runs walk the same
 path. It cannot make the frames identical (chapter 01, L3), but it removes the
 largest difference between runs.
 
+### dirty-page-upload
+
+<https://github.com/M-Rocchinotti/dirty-page-upload>
+
+A Rust crate that keeps a GPU copy of CPU-written memory up to date by
+uploading only the pages that changed. Memory that has not been written for a
+while is guarded ("cold") and needs no query; memory written recently is
+asked about ("hot"), as chapter 09 describes.
+
+### resource-watch
+
+<https://github.com/M-Rocchinotti/resource-watch>
+
+Logs RAM, VRAM and page faults beside a benchmark run and flags runs that
+cannot be trusted, for example because free RAM fell too low (chapter 09, L9).
+
 ## Checklist
 
 - [ ] Judge with run means and windows over budget, not single runs.
 - [ ] Gate builds and other heavy jobs away from benchmark runs.
 - [ ] Replay the same route; take screenshots at the same points.
 - [ ] Lint shaders for wave-size assumptions before porting them.
+- [ ] Upload only changed pages; keep cold memory guarded.
+- [ ] Log free RAM, VRAM and page faults with every run; void the runs it flags.
 
 ## Not measured
 
